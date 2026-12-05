@@ -77,6 +77,9 @@ def test_settings_features() -> None:
     # Definitions without categories: writable outside a control counts.
     old = {"exposes": [{"type": "light", "features": [{"property": "brightness", "access": 7}]}, {"property": "led_indicator", "access": 7}]}
     assert [f["property"] for f in settings_features(old)] == ["led_indicator"]
+    # A RODRET's only "config" feature is Identify, a write-only command.
+    rodret = {"exposes": [{"type": "enum", "property": "identify", "access": 2, "category": "config", "values": ["identify"]}, {"type": "numeric", "property": "battery", "access": 5, "category": "diagnostic"}]}
+    assert settings_features(rodret) == []
 
 
 async def _setup(hass: HomeAssistant, mqtt_mock) -> MockConfigEntry:

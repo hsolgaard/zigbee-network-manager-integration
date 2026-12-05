@@ -17,7 +17,7 @@ from .settings_backup import get_settings
 ERRORS = {
     "z2m_unavailable": "Zigbee2MQTT isn't connected.",
     "not_in_z2m": "That device isn't in Zigbee2MQTT.",
-    "no_settings": "Zigbee2MQTT doesn't list any settings for this device.",
+    "no_settings": "This device has no settings to back up. Its bindings and groups are covered by the binding scan.",
     "busy": "That device is already being read.",
     "no_answer": "The device didn't answer. A battery device has to be awake: press one of its buttons and try again straight away.",
     "not_found": "That backup no longer exists.",

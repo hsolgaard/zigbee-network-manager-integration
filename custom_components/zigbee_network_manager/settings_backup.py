@@ -41,6 +41,7 @@ KEEP = 5
 AUTO_AFTER = timedelta(days=7)
 READ_WAIT = 3.0  # seconds for a device to answer <name>/get
 PAUSE_BETWEEN_DEVICES = 2.0
+ACCESS_STATE = 0b001
 ACCESS_SET = 0b010
 ACCESS_GET = 0b100
 GROUP_KEY = "0x0000"
@@ -77,6 +78,10 @@ def settings_features(definition: dict[str, Any] | None) -> list[dict[str, Any]]
             prop = f.get("property")
             access = int(f.get("access") or 0)
             if not prop or prop in seen or not access & ACCESS_SET:
+                continue
+            # Write-only features (Identify, for example) are commands, not
+            # settings: the device can neither report nor be asked for them.
+            if not access & (ACCESS_STATE | ACCESS_GET):
                 continue
             category = f.get("category")
             if category is not None:

@@ -37,7 +37,7 @@ def device_link_path(ieee: str) -> str:
 
 PANEL_COMPONENT = "zigbee-network-manager-panel"
 PANEL_TITLE = "Zigbee Network"
-PANEL_ICON = "mdi:zigbee"
+PANEL_ICON = "mdi:graph-outline"
 HACS_CARD_URL_FRAGMENT = "/hacsfiles/zigbee-network-manager/"
 
 # Setup
@@ -51,6 +51,7 @@ OPT_SHARED_STORAGE = "shared_storage"
 OPT_REMOVAL_NOTICES = "removal_notices"
 OPT_DEVICE_PAGE = "device_page_bindings"
 OPT_WATCH = "binding_watch"
+OPT_WATCH_COORDINATOR = "watch_coordinator_bindings"
 OPT_LOGBOOK = "logbook_attribution"
 OPT_EXPERIMENTAL = "experimental_features"
 OPT_EVIDENCE = "record_evidence"
@@ -65,6 +66,7 @@ DEFAULT_OPTIONS = {
     OPT_REMOVAL_NOTICES: True,
     OPT_DEVICE_PAGE: True,
     OPT_WATCH: True,
+    OPT_WATCH_COORDINATOR: False,
     OPT_LOGBOOK: False,
     # Messages per device (the Network tab); the tab itself needs no option.
     OPT_EXPERIMENTAL: True,

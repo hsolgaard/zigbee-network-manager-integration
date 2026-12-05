@@ -344,6 +344,22 @@ def relationship_map(bindings: list[dict] | None, coordinator: str | None) -> di
     return {identity_key(b): b for b in bindings or [] if is_relationship(b, coordinator)}
 
 
+def to_coordinator(b: dict, coordinator: str | None) -> bool:
+    """A device's own binding to the coordinator (reporting to Home Assistant)."""
+    return bool(coordinator) and not b.get("isGroup") and norm_ieee(b.get("targetIeee")) == norm_ieee(coordinator) and norm_ieee(b.get("sourceIeee") or "") != norm_ieee(coordinator)
+
+
+def watched_map(bindings: list[dict] | None, coordinator: str | None, include_coordinator: bool = False) -> dict[str, dict]:
+    """{identity_key: binding} for the bindings the lost-bindings watch
+    follows: relationships, plus bindings to the coordinator when the
+    "Also watch bindings to the coordinator" option is on."""
+    return {
+        identity_key(b): b
+        for b in bindings or []
+        if is_relationship(b, coordinator) or (include_coordinator and to_coordinator(b, coordinator))
+    }
+
+
 def evaluate_check(expected: dict[str, dict], misses: dict[str, int], present: dict[str, dict]) -> tuple[dict, dict, list[dict]]:
     """One successful read of a device's binding table.
 

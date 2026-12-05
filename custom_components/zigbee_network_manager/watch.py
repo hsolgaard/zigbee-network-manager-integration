@@ -48,7 +48,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_call_later, async_track_time_change
 
-from .bindings import BindsGetFailed, describe_binding, identity_key, norm_ieee, relationship_map
+from .bindings import BindsGetFailed, describe_binding, identity_key, norm_ieee, to_coordinator, watched_map
 from .const import DOMAIN, OPT_SIDEBAR_PANEL, PANEL_URL_PATH, SIGNAL_BINDINGS_UPDATED
 from .options import current_options
 from .device_bindings import DeviceBindings
@@ -148,6 +148,10 @@ class BindingWatch:
         self.repaired_delay: float = REPAIRED_CHECK_DELAY
         self._repaired_checks: dict[str, CALLBACK_TYPE] = {}  # pending reads after a re-pair
         self._registry_ieee: dict[str, str] = {}  # device_id -> ieee, for remove events
+        # Option "Also watch bindings to the coordinator" (off by default:
+        # ZHA and Zigbee2MQTT set those up themselves when pairing or
+        # reconfiguring, so they come and go for routine reasons).
+        self.watch_coordinator = False
 
     async def async_load(self) -> None:
         stored = await self._store.async_load()
@@ -327,6 +331,8 @@ class BindingWatch:
         w = self._entry(ieee)
         if not w.get("expected") or w.get("policy") == "off":
             self._remember_groups(ieee, self.data.groups_known())
+        if self.watch_coordinator:
+            w["coordinator_watched"] = True
         if not w.get("expected"):
             w["expected"], w["lost"] = dict(present), {}
             return []
@@ -360,16 +366,55 @@ class BindingWatch:
             w["queued"] = False
         return newly
 
+    def _watched(self, bindings: list[dict] | None) -> dict[str, dict]:
+        return watched_map(bindings, self.data.coordinator, self.watch_coordinator)
+
+    def _follow_coordinator_option(self) -> bool:
+        """Brings what's expected in line with the coordinator option after it
+        was switched. Off: bindings to the coordinator are no longer expected
+        (so they can't turn up as lost). On: those in each device's latest
+        card read are added, without re-judging the rest of that read.
+        Returns True if anything changed."""
+        coord = self.data.coordinator
+        if not coord:
+            return False
+        changed = False
+        if not self.watch_coordinator:
+            for w in self.tracked.values():
+                if not w.get("coordinator_watched"):
+                    continue
+                expected = w.get("expected") or {}
+                for key in [k for k, b in expected.items() if to_coordinator(b, coord)]:
+                    expected.pop(key, None)
+                    (w.get("lost") or {}).pop(key, None)
+                w.pop("coordinator_watched", None)
+                if not w.get("lost"):
+                    w["queued"] = False
+                changed = True
+            return changed
+        for ieee, (_read_at, lst) in self.data.card.items():
+            w = self.tracked.get(ieee)
+            if w is not None and w.get("coordinator_watched"):
+                continue
+            add = {identity_key(b): b for b in lst or [] if to_coordinator({**b, "sourceIeee": b.get("sourceIeee") or ieee}, coord)}
+            if w is None and not add:
+                continue
+            w = self._entry(ieee)
+            w["expected"] = {**(w.get("expected") or {}), **add}
+            w["coordinator_watched"] = True
+            changed = True
+        return changed
+
     @callback
     def sync_from_card(self) -> None:
         """The card read devices: compare each newer read before adopting it."""
-        changed = False
+        changed = self._follow_coordinator_option()
         auto: list[str] = []
         for ieee, (read_at, lst) in self.data.card.items():
             w = self.tracked.get(ieee)
             if w is not None and read_at <= (w.get("card_at") or ""):
                 continue
-            present = relationship_map(lst, self.data.coordinator)
+            present = self._watched(lst)
             if not present and w is None:
                 continue
             newly = self._apply_read(ieee, present, "scan", read_at or None)
@@ -424,7 +469,7 @@ class BindingWatch:
             except BindsGetFailed as err:
                 _LOGGER.debug("Binding check: %s didn't answer (%s)", ieee, err)
                 return None
-            present = relationship_map((self.data.scans.get(ieee) or {}).get("bindings"), self.data.coordinator)
+            present = self._watched((self.data.scans.get(ieee) or {}).get("bindings"))
             self._apply_read(ieee, present, how)
             w["last_check"] = _now().isoformat()
             self._save()
@@ -508,7 +553,7 @@ class BindingWatch:
                 self._save()
                 self._update_issue()
                 return {"status": "waiting", "count": len(lost), "still": lost}
-            present = relationship_map((self.data.scans.get(ieee) or {}).get("bindings"), self.data.coordinator)
+            present = self._watched((self.data.scans.get(ieee) or {}).get("bindings"))
             self._apply_read(ieee, present, "put_back")
             w["last_check"] = _now().isoformat()
             still = self.lost(ieee)
@@ -594,7 +639,7 @@ class BindingWatch:
         """After copying bindings to a device and reading it back: what it
         has now is what's expected from here on."""
         ieee = norm_ieee(ieee)
-        present = relationship_map((self.data.scans.get(ieee) or {}).get("bindings"), self.data.coordinator)
+        present = self._watched((self.data.scans.get(ieee) or {}).get("bindings"))
         self._apply_read(ieee, present, "replace")
         w = self._entry(ieee)
         w["last_check"] = _now().isoformat()

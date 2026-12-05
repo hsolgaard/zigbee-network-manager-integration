@@ -39,7 +39,7 @@ from .const import (
     OPT_EXPERIMENTAL,
     OPT_LOGBOOK,
     OPT_REMOVAL_NOTICES,
-    OPT_WATCH,
+    OPT_WATCH, OPT_WATCH_COORDINATOR,
     PLATFORMS,
 )
 from .device_bindings import DeviceBindings
@@ -97,6 +97,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             from .watch import BindingWatch
 
             watch = BindingWatch(hass, device_bindings)
+            watch.watch_coordinator = bool(options[OPT_WATCH_COORDINATOR])
             await watch.async_load()
             domain_data["watch"] = watch
             entry.async_on_unload(watch.async_start())

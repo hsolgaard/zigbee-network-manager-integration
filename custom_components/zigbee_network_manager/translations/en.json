@@ -1,0 +1,107 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Zigbee Network Manager",
+        "description": "Adds the Zigbee Network Manager card for Zigbee2MQTT, with a Zigbee Network page in the sidebar (admins only), shared storage so the card's data is the same in every browser and is part of Home Assistant's backups, and the background features: watching for lost bindings, device settings backups, address changes and missed presses, and messages per device. Each can be switched off later under Configure.\n\nIt talks to Zigbee2MQTT through Home Assistant's MQTT integration. If you changed Zigbee2MQTT's base topic, enter it here.",
+        "data": {
+          "base_topic": "Zigbee2MQTT base topic"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Zigbee Network Manager is already set up. Only one is needed.",
+      "mqtt_missing": "Set up Home Assistant's MQTT integration first, connected to the broker Zigbee2MQTT uses."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zigbee Network Manager options",
+        "description": "Changes apply straight away. Refresh any open browser tabs afterwards.",
+        "data": {
+          "sidebar_panel": "Show the Zigbee Network page in the sidebar",
+          "load_card_everywhere": "Load the card on every page",
+          "shared_storage": "Shared storage",
+          "removal_notices": "Notify when a removed device still has bindings pointing to it",
+          "device_page_bindings": "Show bindings on each device's page",
+          "binding_watch": "Watch for lost bindings",
+          "logbook_attribution": "Say in the logbook which remote switched a light",
+          "record_evidence": "Record address changes and missed presses",
+          "experimental_features": "Count messages per device",
+          "lqi_good": "Link quality: good from",
+          "lqi_weak": "Link quality: weak below",
+          "reset_lqi": "Reset link quality thresholds to recommended (150 and 80)"
+        },
+        "data_description": {
+          "sidebar_panel": "Admins only. Runs the card full-page. The card's file loads only when you open this page.",
+          "load_card_everywhere": "Only needed to put the card on your own dashboards. The card is about 380 KB, and with this on every page loads it, including on phones and tablets that never open it.",
+          "shared_storage": "Saves the card's data in Home Assistant, so it's the same in every browser and on every device. When off, each browser keeps its own copy.",
+          "removal_notices": "Shows a Home Assistant notification naming the devices still bound to a device you remove, based on the card's last scan.",
+          "device_page_bindings": "Adds a Bindings sensor and a Rescan bindings button to the page of each Zigbee2MQTT device that controls, or is controlled by, another device or a group. Uses the card's last scan.",
+          "binding_watch": "Compares every read of a device's binding table (the card's scans, a nightly check at 03:17, and battery devices when they're next used) with the bindings it had before, and tells you in the card and in Repairs when one is lost, with a button to put it back. You can choose per device in the card to put them back automatically. Uses the card's scans as the starting point.",
+          "logbook_attribution": "When a remote is bound to lights or a group and Home Assistant also hears the press (Zigbee2MQTT binds most remotes to the coordinator, which is where their action comes from), a light that changes within 3 seconds gets a logbook entry such as \"turned on by Kitchen remote (direct binding)\". Uses the card's last scan of the remote. Changes made by Home Assistant itself aren't attributed.",
+          "record_evidence": "Keeps a history of every device's short network address and notes when a remote's press doesn't reach a light it's bound to directly, so you can see whether address changes explain bindings that stop working. Read-only: nothing is sent to your devices. Shown in the card and exportable.",
+          "experimental_features": "Counts the messages Zigbee2MQTT publishes for each device, so a device flooding the network stands out (Network tab). Memory only.",
+          "lqi_good": "Links with at least this link quality (LQI, 0-255) count as good in the Network tab. Recommended: 150.",
+          "lqi_weak": "Links below this count as weak. Recommended: 80. Must be lower than the good value.",
+          "reset_lqi": "Tick and submit to go back to the recommended values."
+        }
+      }
+    },
+    "error": {
+      "lqi_order": "The weak threshold must be lower than the good threshold."
+    }
+  },
+  "issues": {
+    "lost_bindings": {
+      "title": "{count} lost Zigbee bindings",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Put the lost bindings back",
+            "description": "These devices lost bindings they had before:\n\n{devices}\n\nA binding counts as lost when it disappears from a device without being removed in Zigbee Network Manager: after a factory reset, re-pairing, a firmware update, or removing it in another app. A remote or switch then stops controlling its lights. Bindings you remove in Zigbee Network Manager are never reported as lost.{paused}\n\nSubmit binds them again through Zigbee2MQTT and reads each device back to check. Battery devices usually don't answer straight away: their bindings go back on their next button press.{card_link}{result}"
+          }
+        },
+        "error": {
+          "not_all": "Not all of them went back yet: see below."
+        },
+        "abort": {
+          "not_enabled": "Turn on \"Watch for lost bindings\" under Configure first."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bindings": {
+        "name": "Bindings",
+        "state_attributes": {
+          "shown_by": {
+            "name": "Shown by"
+          },
+          "controls": {
+            "name": "Controls"
+          },
+          "controlled_by": {
+            "name": "Controlled by"
+          },
+          "binding_count": {
+            "name": "Bindings"
+          },
+          "last_rescanned": {
+            "name": "Last rescanned"
+          },
+          "open_in_zigbee_network_manager": {
+            "name": "Open in Zigbee Network Manager"
+          }
+        }
+      }
+    },
+    "button": {
+      "rescan_bindings": {
+        "name": "Rescan bindings"
+      }
+    }
+  }
+}

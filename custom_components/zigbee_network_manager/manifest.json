@@ -1,0 +1,15 @@
+{
+  "domain": "zigbee_network_manager",
+  "name": "Zigbee Network Manager",
+  "after_dependencies": ["logbook", "lovelace"],
+  "codeowners": ["@hsolgaard"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "mqtt", "panel_custom"],
+  "documentation": "https://github.com/hsolgaard/zigbee-network-manager-integration",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/hsolgaard/zigbee-network-manager-integration/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.15.0b1"
+}

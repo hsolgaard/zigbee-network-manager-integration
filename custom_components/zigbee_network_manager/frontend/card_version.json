@@ -1,1 +1,4 @@
-{"card_version": "1.14.0"}
+{
+  "card_version": "1.15.0b1",
+  "source": "https://github.com/hsolgaard/zigbee-network-manager/releases/tag/v1.15.0b1"
+}

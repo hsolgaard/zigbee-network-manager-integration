@@ -104,7 +104,7 @@ async def test_setup_and_capabilities(hass: HomeAssistant, mqtt_mock, hass_ws_cl
     res = (await client.receive_json())["result"]
     assert res["available"] and res["system"] == "zigbee2mqtt"
     assert res["features"]["binding_watch"] and res["features"]["settings_backup"]
-    assert res["features"]["replace"] is False and res["features"]["ota_server"] is False
+    assert res["features"]["replace"] is True and res["features"]["ota_server"] is False
     assert res["environment"] == {
         "system": "zigbee2mqtt",
         "ha_version": res["environment"]["ha_version"],
@@ -248,3 +248,59 @@ async def test_bindings_on_the_device_page(hass: HomeAssistant, mqtt_mock) -> No
     assert {e.domain for e in ents} == {"sensor", "button"}
     state = hass.states.get(next(e.entity_id for e in ents if e.domain == "sensor"))
     assert state.attributes["controlled_by"] and state.attributes["shown_by"] == "Zigbee Network Manager"
+
+
+NEW_PLUG = "a4:c1:38:00:00:00:00:04"
+
+
+async def test_replace_a_device(hass: HomeAssistant, mqtt_mock, hass_ws_client) -> None:
+    await _setup(hass, mqtt_mock)
+    eps_plug = {"1": {"clusters": {"input": ["genBasic", "genGroups", "genOnOff"], "output": ["genOta"]}}}
+    devices = [dict(d) for d in DEVICES]
+    devices[1]["endpoints"] = eps_plug
+    devices[2]["endpoints"] = {"1": {"clusters": {"input": ["genBasic"], "output": ["genOnOff", "genLevelCtrl"]}}}
+    devices.append({"ieee_address": "0xa4c1380000000004", "type": "Router", "network_address": 4000, "friendly_name": "New plug", "endpoints": eps_plug})
+    async_fire_mqtt_message(hass, "zigbee2mqtt/bridge/devices", json.dumps(devices))
+    await hass.async_block_till_done()
+    from custom_components.zigbee_network_manager.replace import clusters_from_z2m
+
+    assert {"endpoint_id": 1, "id": 6, "type": "in"} in clusters_from_z2m(devices[1])
+    data = hass.data[DOMAIN]["device_bindings"]
+    remote_to_old = {"sourceIeee": REMOTE, "sourceEndpoint": 1, "clusterId": 6, "isGroup": False, "targetIeee": PLUG, "targetEndpoint": 1}
+    data.scans[REMOTE] = {"at": "2026-12-05T00:00:00+00:00", "bindings": [remote_to_old]}
+    await data.async_refresh()
+    state = {"remote": [remote_to_old]}
+
+    def table_for(payload):
+        entries = [
+            {"sourceEui64": to_z2m(b["sourceIeee"]), "sourceEndpoint": b["sourceEndpoint"], "clusterId": b["clusterId"], "destAddrMode": 3, "dest": to_z2m(b["targetIeee"]), "destEndpoint": b["targetEndpoint"]}
+            for b in state["remote"]
+        ]
+        return [0, {"bindingTableEntries": len(entries), "startIndex": 0, "entryList": entries}]
+
+    def bind(payload):
+        state["remote"].append({**remote_to_old, "targetIeee": from_z2m(payload["to"])})
+        return {"failed": []}
+
+    def unbind(payload):
+        state["remote"] = [b for b in state["remote"] if to_z2m(b["targetIeee"]) != payload["to"]]
+        return {"failed": []}
+
+    table = {"action": table_for, "device/bind": bind, "device/unbind": unbind}
+    client = await hass_ws_client(hass)
+    with _answer(table):
+        await client.send_json({"id": 1, "type": f"{DOMAIN}/replace_plan", "old_ieee": PLUG, "new_ieee": NEW_PLUG})
+        plan = (await client.receive_json())["result"]
+        kinds = sorted(i["kind"] for i in plan["items"])
+        assert kinds == ["controlled_by", "group"] and plan["verdict"] == "all" and plan["old_in_zha"]
+        ids = [i["id"] for i in plan["items"]]
+        await client.send_json({"id": 2, "type": f"{DOMAIN}/replace_run", "plan_id": plan["plan_id"], "items": ids})
+        run = (await client.receive_json())["result"]
+        binding_item = next(i["id"] for i in plan["items"] if i["kind"] == "controlled_by")
+        assert run["results"] == {binding_item: "confirmed"}
+        await client.send_json({"id": 3, "type": f"{DOMAIN}/replace_cleanup", "plan_id": plan["plan_id"], "unbind_old": True})
+        done = (await client.receive_json())["result"]
+    assert done == {"unbound": [REMOTE], "failed": []}
+    sent = {s: p for s, p in table["_sent"] if s.startswith("device/")}
+    assert sent["device/bind"]["to"] == "0xa4c1380000000004"
+    assert sent["device/unbind"]["to"] == "0xa4c1380000000002" and sent["device/unbind"]["skip_disable_reporting"]

@@ -49,7 +49,7 @@ from .websocket_api import async_register_websocket_commands
 from .z2m import RequestFailed, Z2MBridge
 
 _LOGGER = logging.getLogger(__name__)
-FEATURES = ("device_bindings", "settings", "evidence", "watch", "attribution", "activity")
+FEATURES = ("device_bindings", "replacer", "settings", "evidence", "watch", "attribution", "activity")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -87,7 +87,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         domain_data["device_bindings"] = device_bindings
         await device_bindings.async_load()
         entry.async_on_unload(device_bindings.async_start())
+        from .replace import Replacer
         from .settings_backup import SettingsBackup
+
+        domain_data["replacer"] = Replacer(hass, device_bindings)
 
         settings = SettingsBackup(hass, device_bindings)
         await settings.async_load()

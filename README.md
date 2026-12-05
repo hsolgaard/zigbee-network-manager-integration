@@ -2,7 +2,7 @@
 
 Zigbee Network Manager for **Zigbee2MQTT**, as a Home Assistant integration: the card, a sidebar page, and the features that need to run in the background.
 
-> **Preview.** Built from [ZHA Bindings Manager](https://github.com/hsolgaard/zha-bindings-manager-integration), which does the same for ZHA. Tell me what works and what doesn't in [Issues](https://github.com/hsolgaard/zigbee-network-manager-integration/issues).
+> **Beta.** Built from [ZHA Bindings Manager](https://github.com/hsolgaard/zha-bindings-manager-integration), which does the same for ZHA. Tell me what works and what doesn't in [Issues](https://github.com/hsolgaard/zigbee-network-manager-integration/issues).
 
 ## What it adds
 
@@ -11,10 +11,12 @@ Each one can be switched off under **Settings → Devices & services → Zigbee 
 - **A Zigbee Network page in the sidebar** (admins only), running the card. No resource to add, and no stale browser copies after an update.
 - **Shared storage.** The card's data (scans, floor plan, settings) is kept in Home Assistant: the same in every browser and on your phone, and included in Home Assistant's backups.
 - **Watch for lost bindings.** Every read of a device's binding table is compared with what it had. A binding that disappears (a reset, a re-pair, a firmware update) is reported in the card and in Repairs, with a button to put it back. Per device you can have them put back automatically. Devices are checked every night, and battery devices on their next button press.
+- **Replace a device.** Swapping a device for a new one: checks the new device can do the same job, copies the bindings to and from it and its group memberships, confirms each by reading it back, and then removes what still points at the old one. A sleeping remote gets its bindings at its next button press.
 - **Device settings backups.** Each device's settings as Zigbee2MQTT lists them (power-on behaviour, LED indicator, detach relay …) are saved, can be viewed, restored after a re-pair, or applied to a replacement.
 - **Address changes and missed presses.** A history of each device's network address, and a note when a remote's press doesn't reach a light it's bound to, to see whether address changes explain bindings that stop working.
 - **Messages per device.** How many messages each device sends, so a device flooding the network stands out (Network tab).
 - **Bindings on each device's page:** a Bindings sensor and a Rescan bindings button.
+- **Also watch bindings to the coordinator** (off by default): also tells you when a device's bindings to the coordinator, the ones that send its readings to Home Assistant, go missing.
 - **Logbook attribution** (off by default): "turned on by Hall remote (direct binding)".
 - **A notice** when you remove a device that others are still bound to.
 

@@ -84,6 +84,10 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     for command in WATCH_COMMANDS:
         websocket_api.async_register_command(hass, command)
     websocket_api.async_register_command(hass, websocket_evidence_get)
+    from .replace_api import COMMANDS as REPLACE_COMMANDS
+
+    for command in REPLACE_COMMANDS:
+        websocket_api.async_register_command(hass, command)
     from .settings_api import COMMANDS as SETTINGS_COMMANDS
 
     for command in SETTINGS_COMMANDS:
@@ -135,8 +139,7 @@ async def websocket_get_capabilities(
                 "binding_watch": opts[OPT_WATCH],
                 "logbook_attribution": opts[OPT_LOGBOOK],
                 "experimental_features": opts[OPT_EXPERIMENTAL],
-                # Replace a device comes later for Zigbee2MQTT.
-                "replace": False,
+                "replace": hass.data.get(DOMAIN, {}).get("replacer") is not None,
                 "evidence": hass.data.get(DOMAIN, {}).get("evidence") is not None,
                 "direct_unbind": True,
                 "settings_backup": hass.data.get(DOMAIN, {}).get("settings") is not None,

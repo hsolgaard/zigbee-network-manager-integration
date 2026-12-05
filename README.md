@@ -2,6 +2,8 @@
 
 Zigbee Network Manager for **Zigbee2MQTT**, as a Home Assistant integration: the card, a sidebar page, and the features that need to run in the background.
 
+> 📖 **[Guide](https://lab.solgaard.uk/zigbee-network-manager/)**
+
 > **Beta.** Built from [ZHA Bindings Manager](https://github.com/hsolgaard/zha-bindings-manager-integration), which does the same for ZHA. Tell me what works and what doesn't in [Issues](https://github.com/hsolgaard/zigbee-network-manager-integration/issues).
 
 ## What it adds

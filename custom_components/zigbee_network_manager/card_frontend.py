@@ -1,14 +1,16 @@
 """Serves the bundled card, registers the sidebar page and, optionally,
 loads the card on every page.
 
-The card file is served at CARD_URL with the version as a query string,
-so each update is fetched fresh instead of coming from a browser cache.
+The card file is served at CARD_URL with the version and a short hash of
+the file as a query string, so each update is fetched fresh instead of
+coming from a browser cache, even a rebuild that keeps the same version.
 The sidebar page loads the file only when it's opened. "Load the card on
 every page" adds it to every page, which is only needed to use the card
 on your own dashboards (it's about 380 KB, so it's off by default).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -46,13 +48,24 @@ def _read_bundled_card_version() -> str | None:
 _BUNDLED_CARD_VERSION = _read_bundled_card_version()
 
 
+def _read_card_hash() -> str:
+    try:
+        return hashlib.sha256((FRONTEND_DIR / CARD_FILENAME).read_bytes()).hexdigest()[:8]
+    except OSError:
+        return ""
+
+
+_CARD_HASH = _read_card_hash()
+
+
 def bundled_card_version() -> str | None:
     """The card version recorded next to the bundled file."""
     return _BUNDLED_CARD_VERSION
 
 
 def versioned_card_url() -> str:
-    return f"{CARD_URL}?v={bundled_card_version() or 'unknown'}"
+    version = bundled_card_version() or "unknown"
+    return f"{CARD_URL}?v={version}-{_CARD_HASH}" if _CARD_HASH else f"{CARD_URL}?v={version}"
 
 
 async def async_setup_frontend(hass: HomeAssistant, options: dict) -> None:

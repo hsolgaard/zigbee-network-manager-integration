@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.16.0b1]
+
+### Changed
+
+- Includes card 1.16.0b1: firmware updates, should I install it? When Home Assistant offers a firmware update for a
+  device (Zigbee2MQTT's update entities), the card says so (a notice, an Update column on the Devices tab, the
+  device's side panel and the endpoints view) and shows what the community database found the update changes, from
+  scans of both versions, plus what Zigbee2MQTT says it adds, marked as not yet confirmed by an owner.
+
 ## [1.15.0b1]
 
 First beta of Zigbee Network Manager, the Zigbee2MQTT build of ZHA Bindings Manager, as a Home Assistant

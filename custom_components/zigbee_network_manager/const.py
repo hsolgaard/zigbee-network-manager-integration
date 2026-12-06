@@ -19,7 +19,7 @@ STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}/state"
 
 # Kept equal to manifest.json "version" and to the bundled card's version.
-BACKEND_VERSION = "1.15.0b1"
+BACKEND_VERSION = "1.16.0b1"
 
 TITLE = "Zigbee Network Manager"
 OLD_TITLE = None

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.0b1]
+
+### Changed
+
+- Includes card 1.17.0b1: share your bindings with the community database (whether each device accepted the binding,
+  and whether it works, for both devices), refused binds, Install… for firmware updates, "Not offered yet", a
+  clearer Update column, and the Devices tab's chosen columns surviving a refresh.
+
 ## [1.16.0b1]
 
 ### Changed

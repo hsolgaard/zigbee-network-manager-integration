@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.1b1]
+
+### Changed
+
+- Includes card 1.17.1b1: firmware shown by name where a maker's numbering is known (SONOFF's 0x00001100 is 1.1.0), and a clearer
+  result when checking the supported commands of a remote's button endpoints.
+
 ## [1.17.0b1]
 
 ### Changed

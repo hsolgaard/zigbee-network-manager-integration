@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/hsolgaard/zigbee-network-manager-integration/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.17.1b1"
+  "version": "1.18.0b1"
 }

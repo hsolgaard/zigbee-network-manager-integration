@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.3b1]
+
+### Fixed
+
+- Includes card 1.18.3b1: sharing bindings takes one click on Review, long reports are copied reliably (copy, then open
+  the issue), and the finished screen can copy the report again.
+
 ## [1.18.2b1]
 
 ### Fixed

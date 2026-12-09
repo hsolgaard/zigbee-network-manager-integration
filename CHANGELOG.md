@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.5b1]
+
+### Added
+
+- Includes card 1.18.5b1: the Devices tab and the share banner say when the community database is missing a device's
+  model or firmware, with a Scan… that checks and shares it without leaving the tab.
+
 ## [1.18.3b1]
 
 ### Fixed

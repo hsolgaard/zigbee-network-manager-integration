@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.2b1]
+
+### Fixed
+
+- Includes card 1.18.2b1: settings shared with a binding now carry the relay or button they belong to, so a device with a
+  setting per relay (such as a SONOFF ZBM5-3C) is recorded correctly.
+
 ## [1.18.1b1]
 
 ### Changed

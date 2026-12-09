@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.18.1b1]
+
+### Changed
+
+- Includes card 1.18.1b1: share a scan of devices not in the database without leaving the binding share, coloured answers when
+  sharing bindings, and a clearer warning when an answer and lost-binding watching disagree (including devices bound
+  to themselves).
+
 ## [1.18.0b1]
 
 ### Changed

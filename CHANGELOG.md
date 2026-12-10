@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.18.6b1]
+
+### Fixed
+
+- Includes card 1.18.6b1: when sharing bindings, each answer lines up with its binding.
+
 ## [1.18.5b1]
 
 ### Added

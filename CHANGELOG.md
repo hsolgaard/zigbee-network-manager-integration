@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.7b1]
+
+### Fixed
+
+- Includes card 1.18.7b1: Zigbee2MQTT's own version ("Zigbee2MQTT 2.14.4"), which it reports for devices that don't
+  report a firmware version of their own, is no longer shown or shared as the device's firmware.
+
 ## [1.18.6b1]
 
 ### Fixed

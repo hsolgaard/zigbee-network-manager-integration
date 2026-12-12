@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.19.0b1]
+
+### Changed
+
+- Includes card 1.19.0b1: sharing to the community database no longer needs pasting. Big scans, binding reports and
+  network reports are compressed to fit in the pre-filled GitHub link. Every share shows *What's shared*: a summary made
+  from the data, what's never included, and *Show full data* with the exact JSON. When it's compressed, it says so, and
+  zigbee.solgaard.uk/check.html shows what any compressed block contains.
+
 ## [1.18.7b1]
 
 ### Fixed

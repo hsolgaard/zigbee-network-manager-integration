@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.0b1]
+
+### Added
+
+- Includes card 1.20.0b1: *You could help the Zigbee community* on the Devices tab. Testing requests from the
+  community database (a pair that works in only one home, a binding nobody has tried, results that disagree, a
+  manufacturer's promised change) are matched against your own devices, firmware and bindings, in your browser,
+  leaving out anything your home already counts towards or that would need a device you don't have. Your device list
+  and installation ID aren't sent anywhere.
+
 ## [1.19.0b1]
 
 ### Changed

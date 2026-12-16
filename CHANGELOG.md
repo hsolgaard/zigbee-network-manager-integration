@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.20.1b1]
+
+### Fixed
+
+- Includes card 1.20.1b1: sharing a technical binding (Identify, firmware updates or poll control only) no longer asks
+  "Does it work?". It's shared as accepted, and the community database doesn't count it as working. A testing
+  request whose *what to test* repeats its question is shown once.
+
 ## [1.20.0b1]
 
 ### Added

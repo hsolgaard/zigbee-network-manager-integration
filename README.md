@@ -6,6 +6,14 @@ Zigbee Network Manager for **Zigbee2MQTT**, as a Home Assistant integration: the
 
 > **Beta.** Built from [ZHA Bindings Manager](https://github.com/hsolgaard/zha-bindings-manager-integration), which does the same for ZHA. Tell me what works and what doesn't in [Issues](https://github.com/hsolgaard/zigbee-network-manager-integration/issues).
 
+## Why this exists
+
+Zigbee is a really useful standard, but a lot of devices don't implement it fully, and binding is where it shows most: one remote works with a light directly, another accepts the binding and ignores it, a third only works through a group. This project is three connected parts, with three aims:
+
+1. **Make binding easy.** [ZHA Bindings Manager](https://github.com/hsolgaard/zha-bindings-manager-integration) (ZHA) and [Zigbee Network Manager](https://github.com/hsolgaard/zigbee-network-manager-integration) (Zigbee2MQTT) let you create and see bindings, and spot problems in your network, without needing to know the Zigbee internals.
+2. **Pool what owners find.** The [Zigbee Capabilities Database](https://zigbee.solgaard.uk) collects what happens in real homes, so you can see which devices actually work together before you buy or bind them. The [Zigbee Capabilities Scanner](https://github.com/hsolgaard/zigbee-capabilities-scanner) lets you contribute without either manager.
+3. **Give manufacturers clear evidence.** When many homes report the same problem, it's hard to ignore. More in the [Guide](https://zigbee.solgaard.uk/guide.html#why).
+
 ## What it adds
 
 Each one can be switched off under **Settings → Devices & services → Zigbee Network Manager → Configure**.

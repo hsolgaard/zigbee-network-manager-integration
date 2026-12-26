@@ -132,6 +132,32 @@ async def test_installation_id_follows_zha_bindings_manager(hass: HomeAssistant,
     from custom_components.zigbee_network_manager.installation import async_installation_id
 
     assert await async_installation_id(hass) == "699535ec27245636"
+    # ZHA Bindings Manager's ID is the home's already: the card can't swap it (1.20.3b1).
+    from custom_components.zigbee_network_manager.installation import async_adopt_installation_id
+
+    res = await async_adopt_installation_id(hass, "0123456789abcdef")
+    assert res == {"adopted": False, "installation_id": "699535ec27245636", "reason": "in_use"}
+
+
+async def test_a_new_install_takes_over_the_cards_id_once(hass: HomeAssistant, mqtt_mock, hass_ws_client) -> None:
+    await _setup(hass, mqtt_mock)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/get_capabilities"})
+    caps = (await client.receive_json())["result"]
+    assert caps["features"]["adopt_installation_id"] is True
+    await client.send_json({"id": 2, "type": f"{DOMAIN}/adopt_installation_id", "installation_id": "0123456789abcdef"})
+    assert (await client.receive_json())["result"] == {"adopted": True, "installation_id": "0123456789abcdef"}
+    await client.send_json({"id": 3, "type": f"{DOMAIN}/adopt_installation_id", "installation_id": "fedcba9876543210"})
+    assert (await client.receive_json())["result"]["reason"] == "in_use"
+
+
+async def test_an_id_shared_under_is_kept(hass: HomeAssistant, mqtt_mock, hass_ws_client) -> None:
+    await _setup(hass, mqtt_mock)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/installation_id_shared"})
+    assert (await client.receive_json())["success"]
+    await client.send_json({"id": 2, "type": f"{DOMAIN}/adopt_installation_id", "installation_id": "0123456789abcdef"})
+    assert (await client.receive_json())["result"]["adopted"] is False
 
 
 async def test_action_becomes_a_press(hass: HomeAssistant, mqtt_mock) -> None:

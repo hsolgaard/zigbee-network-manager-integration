@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.20.3b1]
+
+### Changed
+
+- **Moving from the card on its own to the integration keeps your home as one home.** A newly installed integration
+  that hasn't been shared under yet takes over, once, the installation ID the card kept in your browser before, so the
+  Zigbee Capabilities Database doesn't count your earlier and later shares as two homes. An ID taken from ZHA Bindings
+  Manager, made before 1.20.3b1, or already shared under, is never swapped. Bundles card 1.20.3b1.
+
 ## [1.20.2b1]
 
 ### Fixed

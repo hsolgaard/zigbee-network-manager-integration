@@ -48,10 +48,49 @@ async def async_installation_id(hass: HomeAssistant) -> str:
     value = saved.get("id") if isinstance(saved, dict) else None
     if not valid_id(value):
         zbm = await storage.Store(hass, STORE_VERSION, ZBM_STORE_KEY).async_load()
-        value = zbm.get("id") if isinstance(zbm, dict) and valid_id(zbm.get("id")) else new_id()
-        await store.async_save({"id": value})
+        if isinstance(zbm, dict) and valid_id(zbm.get("id")):
+            # ZHA Bindings Manager's is the home's already: never swapped.
+            await store.async_save({"id": zbm["id"]})
+            value = zbm["id"]
+        else:
+            value = new_id()
+            # 1.20.3b1: an ID nobody has shared under yet can still take over
+            # the card's own one, from before the integration was installed.
+            await store.async_save({"id": value, "adoptable": True})
     data["installation_id"] = value
     return value
+
+
+async def async_mark_shared(hass: HomeAssistant) -> None:
+    """Something was shared under this ID: from now on it's the home's, and
+    the card can't swap it for its own (1.20.3b1)."""
+    await async_installation_id(hass)
+    store = storage.Store(hass, STORE_VERSION, STORE_KEY)
+    saved = await store.async_load()
+    if isinstance(saved, dict) and saved.get("adoptable"):
+        await store.async_save({**saved, "adoptable": False})
+
+
+async def async_adopt_installation_id(hass: HomeAssistant, value: Any) -> dict[str, Any]:
+    """Takes over the ID the card used before the integration was installed
+    (1.20.3b1), so the home keeps one identity in the database: otherwise
+    sharing the same bindings again would look like a second home agreeing.
+
+    Only while nothing has been shared under the integration's own ID: an ID
+    made before 1.20.3b1, one taken from ZHA Bindings Manager, or one already
+    shared under, is kept."""
+    current = await async_installation_id(hass)
+    if not valid_id(value):
+        return {"adopted": False, "installation_id": current, "reason": "invalid"}
+    if value == current:
+        return {"adopted": True, "installation_id": current}
+    store = storage.Store(hass, STORE_VERSION, STORE_KEY)
+    saved = await store.async_load()
+    if not (isinstance(saved, dict) and saved.get("adoptable")):
+        return {"adopted": False, "installation_id": current, "reason": "in_use"}
+    await store.async_save({"id": value, "adoptable": False, "from_card": True})
+    hass.data.setdefault(DOMAIN, {})["installation_id"] = value
+    return {"adopted": True, "installation_id": value}
 
 
 def _package_version(name: str) -> str:
